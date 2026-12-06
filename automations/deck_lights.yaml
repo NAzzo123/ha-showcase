@@ -1,0 +1,38 @@
+# Deck lights: on at sunset, off at midnight - with startup catch-up.
+#
+# A plain "at sunset" trigger misses the event if Home Assistant is restarting at that
+# moment. The `homeassistant: start` trigger re-evaluates the schedule on every boot:
+# between sunset and midnight the lights come on, otherwise they go off.
+- id: deck_lights_schedule
+  alias: Deck lights schedule
+  description: On at sunset, off at 00:00. After a restart, restore the right state.
+  mode: restart
+  triggers:
+    - trigger: sun
+      event: sunset
+      id: "on"
+    - trigger: time
+      at: "00:00:00"
+      id: "off"
+    - trigger: homeassistant
+      event: start
+      id: start
+  actions:
+    - choose:
+        - conditions:
+            - condition: or
+              conditions:
+                - condition: trigger
+                  id: "on"
+                - condition: and
+                  conditions:
+                    - condition: trigger
+                      id: start
+                    - condition: sun
+                      after: sunset   # after sunset and (implicitly) before the midnight "off"
+          sequence:
+            - action: switch.turn_on
+              target: {entity_id: switch.deck_lights}
+      default:
+        - action: switch.turn_off
+          target: {entity_id: switch.deck_lights}

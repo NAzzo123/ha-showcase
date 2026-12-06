@@ -1,0 +1,102 @@
+# Shades dashboard (example). The master list of every motorized shade, one section per
+# room, each tile with inline open/close buttons. A "group" cover (family_room_blinds)
+# gives one control for the whole room. Entity IDs are placeholders.
+
+title: Shades
+views:
+- title: Shades
+  path: shades
+  icon: mdi:blinds
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Family room
+    - type: tile
+      entity: cover.family_room_blinds
+      name: All family room shades
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+    - type: tile
+      entity: cover.family_room_shade_1
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+      icon: mdi:blinds-horizontal
+    - type: tile
+      entity: cover.family_room_shade_2
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+      icon: mdi:blinds-horizontal
+    - type: tile
+      entity: cover.family_room_shade_3
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+      icon: mdi:blinds-horizontal
+  - type: grid
+    cards:
+    - type: heading
+      heading: Dining room
+    - type: tile
+      entity: cover.dining_room_shade
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+      icon: mdi:blinds-horizontal
+  - type: grid
+    cards:
+    - type: heading
+      heading: Office
+    - type: tile
+      entity: cover.office_shade
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+      icon: mdi:blinds-horizontal
+  - type: grid
+    cards:
+    - type: heading
+      heading: Primary bedroom
+    - type: tile
+      entity: cover.bedroom_blind_1
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+      icon: mdi:blinds-horizontal
+    - type: tile
+      entity: cover.bedroom_blind_2
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+      icon: mdi:blinds-horizontal
+    - type: tile
+      entity: cover.bedroom_blind_3
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+      icon: mdi:blinds-horizontal
+  - type: grid
+    cards:
+    - type: heading
+      heading: Loft
+    - type: tile
+      entity: cover.loft_blind_1
+      hide_state: true
+      features:
+      - type: cover-open-close
+      features_position: inline
+      icon: mdi:blinds-horizontal

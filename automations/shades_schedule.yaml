@@ -1,0 +1,147 @@
+# Shade schedules. ALL TIMES ARE EXAMPLES - adjust to your household.
+#
+# Pattern: one automation per group of shades, with separate weekday/weekend open
+# times and a nightly close. Details that make it reliable with a cloud-bridged hub:
+#   * "Open" presses the shade's "My" (favorite) position button once per shade -
+#     repeating it would stop a moving shade.
+#   * "Close" is sent several times with a pause, because a single command can be
+#     dropped by the radio link.
+#   * If the hub is unavailable, retry every 2 minutes (up to 6 tries), log it, and
+#     finally send a phone notification.
+#   * Helpers: input_boolean.shades_hold (pause the schedule, e.g. on holiday) and
+#     input_boolean.skip_bedroom_blinds_today (let someone sleep in).
+#
+# Required helpers (configuration.yaml or UI):
+#   input_boolean: {shades_hold: {}, skip_bedroom_blinds_today: {}}
+- id: bedroom_loft_shades_schedule
+  alias: Bedroom, loft and dining room shades schedule
+  description: >-
+    EXAMPLE TIMES. Weekdays open 09:00, weekends open 09:30, close 20:00 every day.
+  mode: restart
+  triggers:
+    - {trigger: time, at: "09:00:00", id: open}     # example weekday open
+    - {trigger: time, at: "09:30:00", id: open}     # example weekend open
+    - {trigger: time, at: "20:00:00", id: close}    # example nightly close
+  conditions:
+    # Only let each trigger fire on the right kind of day.
+    - condition: template
+      value_template: >-
+        {% set t = trigger.now.strftime('%H:%M') %}
+        {{ (now().weekday() < 5 and t in ['09:00', '20:00'])
+           or (now().weekday() >= 5 and t in ['09:30', '20:00']) }}
+  actions:
+    - variables:
+        covers: >-
+          {{ ['cover.loft_blind_1', 'cover.bedroom_blind_1', 'cover.bedroom_blind_2',
+              'cover.bedroom_blind_3', 'cover.dining_room_shade']
+             | select('in', states.cover | map(attribute='entity_id') | list)
+             | reject('search', 'bedroom_blind' if is_state('input_boolean.skip_bedroom_blinds_today', 'on') else '^$')
+             | list }}
+    - choose:
+        # ---- OPEN: press "My" once per shade
+        - conditions:
+            - {condition: state, entity_id: input_boolean.shades_hold, state: "off"}
+            - {condition: trigger, id: open}
+          sequence:
+            - repeat:
+                sequence:
+                  - if:
+                      - condition: template
+                        value_template: "{{ expand(covers) | selectattr('state', 'eq', 'unavailable') | list | count == 0 }}"
+                    then:
+                      - repeat:
+                          for_each: "{{ covers }}"
+                          sequence:
+                            - action: button.press
+                              target:
+                                entity_id: "{{ repeat.item | replace('cover.', 'button.') ~ '_my_position' }}"
+                              continue_on_error: true
+                            - delay: "00:00:05"
+                      - variables: {done: true}
+                    else:
+                      - action: logbook.log
+                        data:
+                          name: Shade schedule
+                          message: "Open attempt {{ repeat.index }} failed: hub unavailable, retrying in 2 min"
+                      - delay: "00:02:00"
+                until:
+                  - condition: template
+                    value_template: "{{ expand(covers) | selectattr('state', 'eq', 'unavailable') | list | count == 0 or repeat.index >= 6 }}"
+            - if:
+                - condition: template
+                  value_template: "{{ expand(covers) | selectattr('state', 'eq', 'unavailable') | list | count > 0 }}"
+              then:
+                - action: notify.mobile_app_resident_1_phone
+                  data:
+                    title: Shades did not open
+                    message: Home Assistant could not reach the shade hub after 6 tries.
+        # ---- CLOSE: send the command four times per shade
+        - conditions:
+            - {condition: trigger, id: close}
+          sequence:
+            - repeat:
+                sequence:
+                  - if:
+                      - condition: template
+                        value_template: "{{ expand(covers) | selectattr('state', 'eq', 'unavailable') | list | count == 0 }}"
+                    then:
+                      - repeat:
+                          for_each: "{{ covers }}"
+                          sequence:
+                            - variables: {shade: "{{ repeat.item }}"}
+                            - repeat:
+                                count: 4
+                                sequence:
+                                  - action: cover.close_cover
+                                    target: {entity_id: "{{ shade }}"}
+                                    continue_on_error: true
+                                  - delay: "00:00:05"
+                      - variables: {done: true}
+                    else:
+                      - action: logbook.log
+                        data:
+                          name: Shade schedule
+                          message: "Close attempt {{ repeat.index }} failed: hub unavailable, retrying in 2 min"
+                      - delay: "00:02:00"
+                until:
+                  - condition: template
+                    value_template: "{{ expand(covers) | selectattr('state', 'eq', 'unavailable') | list | count == 0 or repeat.index >= 6 }}"
+            - if:
+                - condition: template
+                  value_template: "{{ expand(covers) | selectattr('state', 'eq', 'unavailable') | list | count > 0 }}"
+              then:
+                - action: notify.mobile_app_resident_1_phone
+                  data:
+                    title: Shades did not close
+                    message: Home Assistant could not reach the shade hub after 6 tries.
+
+# A second, simpler group on a different schedule (EXAMPLE: living areas close later).
+- id: living_areas_shades_schedule
+  alias: Living area shades schedule
+  description: EXAMPLE TIMES. Open 08:00, close 21:30.
+  mode: restart
+  triggers:
+    - {trigger: time, at: "08:00:00", id: open}
+    - {trigger: time, at: "21:30:00", id: close}
+  conditions:
+    - {condition: state, entity_id: input_boolean.shades_hold, state: "off"}
+  actions:
+    - choose:
+        - conditions: [{condition: trigger, id: open}]
+          sequence:
+            - repeat:
+                for_each: [button.family_room_blinds_my_position, button.office_shade_my_position]
+                sequence:
+                  - action: button.press
+                    target: {entity_id: "{{ repeat.item }}"}
+                    continue_on_error: true
+                  - delay: "00:00:05"
+        - conditions: [{condition: trigger, id: close}]
+          sequence:
+            - repeat:
+                count: 4
+                sequence:
+                  - action: cover.close_cover
+                    target: {entity_id: [cover.family_room_blinds, cover.office_shade]}
+                    continue_on_error: true
+                  - delay: "00:00:05"

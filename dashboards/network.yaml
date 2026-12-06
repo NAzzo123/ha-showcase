@@ -1,0 +1,413 @@
+# Network dashboard (example). Internet status and failover provider, UPS, router/switch/AP
+# health, host stats and client counts. Tiles and rows show the CURRENT value; tapping a
+# row opens a sub-view with ONE plain line - the daily mean over 30 days (no min/max band),
+# which keeps long-term charts clean. Add new charts the same way:
+#   type: statistics-graph, period: day, stat_types: [mean], chart_type: line
+# Entity IDs come from the UniFi, NUT (UPS), System Monitor and Speedtest integrations.
+
+title: Network
+views:
+- title: Network
+  path: network
+  icon: mdi:lan
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Internet
+    - type: tile
+      entity: binary_sensor.internet
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      name: Internet
+    - type: tile
+      entity: sensor.internet_provider
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      name: Connected via
+      icon: mdi:web
+    - type: tile
+      entity: sensor.primary_isp_usage_this_cycle
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      name: Primary ISP usage this cycle
+    - type: tile
+      entity: sensor.backup_isp_usage_this_cycle
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      name: Backup ISP usage this cycle
+    - type: tile
+      entity: sensor.speedtest_download
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      name: Max download (last test)
+    - type: tile
+      entity: sensor.speedtest_upload
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      name: Max upload (last test)
+    - type: tile
+      entity: sensor.speedtest_ping
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      name: Ping (last test)
+    - type: tile
+      entity: sensor.speedtest_last_run
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      name: Last speed test
+  - type: grid
+    cards:
+    - type: heading
+      heading: UPS (backup power)
+    - type: entities
+      entities:
+      - sensor.ups_status
+      - entity: sensor.ups_battery_charge
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-ups-battery
+        name: Battery
+      - entity: sensor.ups_battery_runtime
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-ups-runtime
+        name: Runtime
+  - type: grid
+    cards:
+    - type: heading
+      heading: Gateway
+    - type: entities
+      entities:
+      - sensor.gateway_state
+      - entity: sensor.gateway_cpu_utilization
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-gateway-cpu
+      - entity: sensor.gateway_memory_utilization
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-gateway-memory
+  - type: grid
+    cards:
+    - type: heading
+      heading: Core switch
+    - type: entities
+      entities:
+      - sensor.core_switch_state
+      - entity: sensor.core_switch_cpu_utilization
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-core-switch-cpu
+      - entity: sensor.core_switch_memory_utilization
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-core-switch-memory
+  - type: grid
+    cards:
+    - type: heading
+      heading: Access point 1
+    - type: entities
+      entities:
+      - sensor.access_point_1_state
+      - entity: sensor.access_point_1_cpu_utilization
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-access-point-1-cpu
+      - entity: sensor.access_point_1_memory_utilization
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-access-point-1-memory
+  - type: grid
+    cards:
+    - type: heading
+      heading: Access point 2
+    - type: entities
+      entities:
+      - sensor.access_point_2_state
+      - entity: sensor.access_point_2_cpu_utilization
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-access-point-2-cpu
+      - entity: sensor.access_point_2_memory_utilization
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-access-point-2-memory
+  - type: grid
+    cards:
+    - type: heading
+      heading: Home Assistant host
+    - type: entities
+      entities:
+      - entity: sensor.system_monitor_processor_temperature
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-host-temperature
+        name: CPU temperature
+      - entity: sensor.system_monitor_processor_use
+        name: CPU %
+      - entity: sensor.system_monitor_memory_usage
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-host-memory
+        name: Memory
+      - entity: sensor.system_monitor_disk_usage
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-host-disk
+        name: Disk
+  - type: grid
+    cards:
+    - type: heading
+      heading: Clients
+    - type: entities
+      entities:
+      - entity: sensor.main_network_clients
+        tap_action:
+          action: navigate
+          navigation_path: /dash-network/graph-clients-main
+        name: Main network
+      - sensor.iot_network_clients
+      - sensor.camera_network_clients
+- title: Gateway CPU utilization
+  path: graph-gateway-cpu
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Gateway CPU utilization, last 30 days (daily average)
+    entities:
+    - sensor.gateway_cpu_utilization
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Gateway memory utilization
+  path: graph-gateway-memory
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Gateway memory utilization, last 30 days (daily average)
+    entities:
+    - sensor.gateway_memory_utilization
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Core switch CPU utilization
+  path: graph-core-switch-cpu
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Core switch CPU utilization, last 30 days (daily average)
+    entities:
+    - sensor.core_switch_cpu_utilization
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Core switch memory utilization
+  path: graph-core-switch-memory
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Core switch memory utilization, last 30 days (daily average)
+    entities:
+    - sensor.core_switch_memory_utilization
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Access point 1 CPU utilization
+  path: graph-access-point-1-cpu
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Access point 1 CPU utilization, last 30 days (daily average)
+    entities:
+    - sensor.access_point_1_cpu_utilization
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Access point 1 memory utilization
+  path: graph-access-point-1-memory
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Access point 1 memory utilization, last 30 days (daily average)
+    entities:
+    - sensor.access_point_1_memory_utilization
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Access point 2 CPU utilization
+  path: graph-access-point-2-cpu
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Access point 2 CPU utilization, last 30 days (daily average)
+    entities:
+    - sensor.access_point_2_cpu_utilization
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Access point 2 memory utilization
+  path: graph-access-point-2-memory
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Access point 2 memory utilization, last 30 days (daily average)
+    entities:
+    - sensor.access_point_2_memory_utilization
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Host CPU temperature
+  path: graph-host-temperature
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Host CPU temperature, last 30 days (daily average)
+    entities:
+    - sensor.system_monitor_processor_temperature
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Host memory usage
+  path: graph-host-memory
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Host memory usage, last 30 days (daily average)
+    entities:
+    - sensor.system_monitor_memory_usage
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Host disk usage
+  path: graph-host-disk
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Host disk usage, last 30 days (daily average)
+    entities:
+    - sensor.system_monitor_disk_usage
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: UPS battery
+  path: graph-ups-battery
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: UPS battery, last 30 days (daily average)
+    entities:
+    - sensor.ups_battery_charge
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: UPS runtime
+  path: graph-ups-runtime
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: UPS runtime, last 30 days (daily average)
+    entities:
+    - sensor.ups_battery_runtime
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Speed test download
+  path: graph-speedtest-download
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Speed test download, last 30 days (daily average)
+    entities:
+    - sensor.speedtest_download
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Speed test ping
+  path: graph-speedtest-ping
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Speed test ping, last 30 days (daily average)
+    entities:
+    - sensor.speedtest_ping
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line
+- title: Clients on main network
+  path: graph-clients-main
+  subview: true
+  back_path: /dash-network/network
+  cards:
+  - type: statistics-graph
+    title: Clients on main network, last 30 days (daily average)
+    entities:
+    - sensor.main_network_clients
+    days_to_show: 30
+    period: day
+    stat_types:
+    - mean
+    chart_type: line

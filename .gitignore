@@ -1,0 +1,23 @@
+# Never commit secrets or runtime state
+secrets.yaml
+.storage/
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.pem
+*.key
+.env
+.HA_VERSION
+
+# Exports and raw data
+exports/
+*.csv
+*.xml
+*.pkl
+*.bin
+dte/
+
+# Python
+__pycache__/
+*.pyc

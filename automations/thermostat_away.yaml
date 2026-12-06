@@ -1,0 +1,54 @@
+# Thermostat away mode driven by presence.
+#
+# Away: nobody home for 10 minutes -> set the thermostat's Away preset.
+# Resume: someone arrives -> resume the normal program, but ONLY if this automation set
+# Away earlier (compares last_triggered timestamps), so a manual hold or an active
+# vacation is never cleared. Both skip while a vacation is active.
+- id: thermostat_away_when_nobody_home
+  alias: Thermostat away when nobody is home
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: zone.home
+      to: "0"
+      for: "00:10:00"
+    - trigger: state
+      entity_id: [person.resident_1, person.resident_2]
+      to: not_home
+      for: "00:10:00"
+  conditions:
+    - {condition: state, entity_id: zone.home, state: "0"}
+    - {condition: state, entity_id: person.resident_1, state: not_home}
+    - {condition: state, entity_id: person.resident_2, state: not_home}
+    - condition: template   # not on vacation
+      value_template: >-
+        {% set p = (state_attr('climate.living_room', 'preset_mode') | string | lower) %}
+        {{ 'vacation' not in p and p != 'temp' }}
+  actions:
+    - action: climate.set_preset_mode
+      target: {entity_id: climate.living_room}
+      data: {preset_mode: away}
+
+- id: thermostat_resume_when_someone_arrives
+  alias: Thermostat resume when someone arrives
+  mode: single
+  triggers:
+    - trigger: numeric_state
+      entity_id: zone.home
+      above: 0
+    - trigger: state
+      entity_id: [person.resident_1, person.resident_2]
+      to: home
+  conditions:
+    - condition: template   # only undo OUR away; leave manual holds alone
+      value_template: >-
+        {% set a = state_attr('automation.thermostat_away_when_nobody_is_home', 'last_triggered') %}
+        {% set r = this.attributes.last_triggered %}
+        {{ a is not none and (r is none or as_datetime(a) > as_datetime(r)) }}
+    - condition: template   # not on vacation
+      value_template: >-
+        {% set p = (state_attr('climate.living_room', 'preset_mode') | string | lower) %}
+        {{ 'vacation' not in p and p != 'temp' }}
+  actions:
+    - action: ecobee.resume_program
+      data: {entity_id: climate.living_room, resume_all: false}

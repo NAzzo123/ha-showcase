@@ -1,0 +1,132 @@
+# "Glass Night" - a dark, frosted-glass theme (teal/cyan accents).
+# Install: save as <config>/themes/glass_night.yaml (copy of this file) and add to configuration.yaml:
+#   frontend:
+#     themes: !include_dir_merge_named themes
+# Then pick it under Profile > Theme. The card-mod-* keys need the card-mod
+# custom integration (HACS); everything else works without it.
+Glass Night:
+  # Backgrounds
+  lovelace-background: >-
+    radial-gradient(ellipse at 15% 0%, rgba(20, 90, 110, 0.35) 0%, rgba(20, 90, 110, 0) 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(30, 60, 140, 0.30) 0%, rgba(30, 60, 140, 0) 60%),
+    linear-gradient(160deg, #0d1b2a 0%, #0a1422 45%, #05080f 100%) fixed
+  primary-background-color: "#070d17"
+  secondary-background-color: "#0e1726"
+  card-background-color: "#111a28"
+
+  # Frosted cards
+  ha-card-background: "rgba(255, 255, 255, 0.055)"
+  ha-card-border-radius: 22px
+  ha-card-border-width: 1px
+  ha-card-border-color: "rgba(255, 255, 255, 0.10)"
+  ha-card-box-shadow: >-
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 24px rgba(120, 200, 255, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.35)
+  ha-dialog-border-radius: 24px
+  ha-dialog-surface-background: "#101a2b"
+  mdc-theme-surface: "#101a2b"
+  dialog-backdrop-filter: blur(8px)
+  tile-icon-border-radius: 14px
+  ha-tile-icon-border-radius: 14px
+
+  # Accents
+  primary-color: "#2dd4bf"
+  accent-color: "#22d3ee"
+  dark-primary-color: "#14b8a6"
+  light-primary-color: "#5eead4"
+  mdc-theme-primary: "#2dd4bf"
+  mdc-theme-secondary: "#22d3ee"
+  switch-checked-color: "#2dd4bf"
+  switch-checked-button-color: "#2dd4bf"
+  switch-checked-track-color: "#2dd4bf"
+  slider-color: "#2dd4bf"
+  slider-bar-color: "rgba(45, 212, 191, 0.25)"
+
+  # Text
+  primary-text-color: "#f5f7fa"
+  secondary-text-color: "#8a94a6"
+  text-primary-color: "#ffffff"
+  text-light-primary-color: "#0b1220"
+  disabled-text-color: "#566074"
+  divider-color: "rgba(255, 255, 255, 0.08)"
+  outline-color: "rgba(255, 255, 255, 0.12)"
+
+  # Header and sidebar
+  app-header-background-color: "rgba(7, 13, 23, 0.85)"
+  app-header-text-color: "#f5f7fa"
+  app-header-selection-bar-color: "#2dd4bf"
+  app-header-edit-background-color: "#132033"
+  sidebar-background-color: "#070d17"
+  sidebar-text-color: "#c7cfdc"
+  sidebar-icon-color: "#8a94a6"
+  sidebar-selected-text-color: "#2dd4bf"
+  sidebar-selected-icon-color: "#2dd4bf"
+
+  # Inputs
+  input-fill-color: "rgba(255, 255, 255, 0.05)"
+  input-ink-color: "#f5f7fa"
+  input-label-ink-color: "#8a94a6"
+  input-idle-line-color: "rgba(255, 255, 255, 0.15)"
+  input-dropdown-icon-color: "#8a94a6"
+  codemirror-property: "#5eead4"
+
+  # State colors
+  state-icon-color: "#8a94a6"
+  state-active-color: "#2dd4bf"
+  state-light-active-color: "#fbbf24"
+  state-light-on-color: "#fbbf24"
+  state-switch-on-color: "#2dd4bf"
+  state-fan-active-color: "#22d3ee"
+  state-cover-open-color: "#38bdf8"
+  state-lock-locked-color: "#2dd4bf"
+  state-lock-unlocked-color: "#f87171"
+  state-climate-heat-color: "#fb923c"
+  state-climate-cool-color: "#38bdf8"
+  state-climate-auto-color: "#2dd4bf"
+  state-climate-heat_cool-color: "#f59e0b"
+  state-climate-fan_only-color: "#22d3ee"
+  state-binary_sensor-active-color: "#fb923c"
+  state-media_player-active-color: "#a78bfa"
+  success-color: "#34d399"
+  warning-color: "#fbbf24"
+  error-color: "#f87171"
+  info-color: "#38bdf8"
+  energy-grid-consumption-color: "#22d3ee"
+
+  # card-mod: frosted blur on every card, warm glow on thermostat cards
+  card-mod-theme: Glass Night
+  card-mod-card: |
+    ha-card {
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+    }
+    :host(.type-thermostat) ha-card,
+    ha-card.type-thermostat {
+      background: linear-gradient(160deg, rgba(251, 146, 60, 0.14) 0%, rgba(255, 255, 255, 0.05) 60%);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        inset 0 0 28px rgba(251, 146, 60, 0.10),
+        0 0 22px rgba(251, 146, 60, 0.25),
+        0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+  # Dark-mode map palette
+  modes:
+    dark:
+      ha-color-map-land: "#0b1422"
+      ha-color-map-water: "#06192a"
+      ha-color-map-green: "#0f2b2b"
+      ha-color-map-area: "#0e1a2a"
+      ha-color-map-building: "#14223a"
+      ha-color-map-building-outline: "#1c2d47"
+      ha-color-map-road: "#1d2b40"
+      ha-color-map-road-major: "#1f5560"
+      ha-color-map-road-outline: "#09111d"
+      ha-color-map-transit: "#24384a"
+      ha-color-map-boundary: "#2dd4bf"
+      ha-color-map-label: "#c7cfdc"
+      ha-color-map-label-halo: "#070d17"
+      ha-color-map-label-secondary: "#8a94a6"
+      ha-map-space-low: "#05080f"
+      ha-map-space-high: "#0d1b2a"

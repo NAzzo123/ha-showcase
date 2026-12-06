@@ -1,0 +1,90 @@
+# Internet failover and UPS alerts (phone notifications).
+#
+# sensor.active_internet_uplink is a template/scrape sensor that reports which ISP the
+# public IP currently belongs to (e.g. "Primary" or "Backup"), ignoring brief
+# `unavailable` gaps. Alerting on its transitions (held for 60 s) is more reliable than
+# alerting on a ping sensor.
+- id: internet_failover_alerts
+  alias: Internet failover alerts
+  mode: queued
+  triggers:
+    - {trigger: state, entity_id: sensor.active_internet_uplink, from: Primary, to: Backup, for: {seconds: 60}, id: backup}
+    - {trigger: state, entity_id: sensor.active_internet_uplink, from: Backup, to: Primary, for: {seconds: 60}, id: primary}
+  actions:
+    - choose:
+        - conditions: [{condition: trigger, id: backup}]
+          sequence:
+            - action: notify.mobile_app_resident_1_phone
+              data:
+                title: Internet on backup link
+                message: The primary ISP is down, so the network failed over to the backup.
+                data:
+                  push: {interruption-level: time-sensitive}
+                  tag: wan-failover
+        - conditions: [{condition: trigger, id: primary}]
+          sequence:
+            - action: notify.mobile_app_resident_1_phone
+              data:
+                title: Internet back on primary
+                message: The network is back on the primary ISP.
+                data: {tag: wan-failover}
+
+# UPS (via Network UPS Tools): "OB" = on battery, "OL" = online, "LB" = low battery.
+- id: ups_power_alerts
+  alias: UPS power alerts
+  mode: queued
+  triggers:
+    - trigger: template
+      value_template: "{{ 'OB' in states('sensor.ups_status_data').split() }}"
+      for: {seconds: 10}
+      id: on_battery
+    - {trigger: state, entity_id: sensor.ups_status_data, id: status_change}
+    - {trigger: numeric_state, entity_id: sensor.ups_battery_charge, below: 50, id: low}
+  actions:
+    - choose:
+        - conditions: [{condition: trigger, id: on_battery}]
+          sequence:
+            - action: notify.mobile_app_resident_1_phone
+              data:
+                title: Power outage
+                message: >-
+                  The UPS is on battery ({{ states('sensor.ups_battery_charge') }}%,
+                  about {{ states('sensor.ups_battery_runtime') | float(0) | round(0) | int }} min left).
+                data: {push: {interruption-level: time-sensitive}}
+        - conditions:
+            - {condition: trigger, id: status_change}
+            - condition: template   # only on OB -> OL
+              value_template: "{{ trigger.from_state is not none and 'OB' in trigger.from_state.state.split() and 'OL' in trigger.to_state.state.split() }}"
+          sequence:
+            - action: notify.mobile_app_resident_1_phone
+              data:
+                title: Power restored
+                message: "The UPS is back on wall power ({{ states('sensor.ups_battery_charge') }}%)."
+        - conditions:
+            - {condition: trigger, id: low}
+            - condition: template
+              value_template: "{{ 'OB' in states('sensor.ups_status_data').split() }}"
+          sequence:
+            - action: notify.mobile_app_resident_1_phone
+              data:
+                title: UPS battery low
+                message: "The UPS battery is under 50% ({{ states('sensor.ups_battery_charge') }}%)."
+
+# Shut the Home Assistant host down cleanly before the UPS runs out.
+- id: ups_low_battery_shutdown
+  alias: UPS low battery - shut down Home Assistant host
+  mode: single
+  triggers:
+    - trigger: template
+      value_template: "{{ 'LB' in states('sensor.ups_status_data').split() or 'FSD' in states('sensor.ups_status_data').split() }}"
+    - {trigger: numeric_state, entity_id: sensor.ups_battery_runtime, below: 300}   # < 5 minutes left
+  conditions:
+    - condition: template
+      value_template: "{{ 'OB' in states('sensor.ups_status_data').split() }}"
+  actions:
+    - action: notify.mobile_app_resident_1_phone
+      data:
+        title: Shutting down Home Assistant
+        message: "Still on battery ({{ states('sensor.ups_battery_charge') }}%), so the host is shutting down cleanly."
+    - delay: {seconds: 20}
+    - action: hassio.host_shutdown

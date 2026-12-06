@@ -1,0 +1,74 @@
+# Energy dashboard (example). Live whole-home power, today's usage, the built-in energy
+# cards, a 30-day bar chart of daily kWh, and a daily-mean power line.
+# sensor.home_energy is a never-resetting kWh total (utility_meter with delta_values, fed by a
+# local utility energy bridge over MQTT) - scripts/green_button_import.py back-fills its history.
+
+title: Energy
+views:
+- title: Energy
+  path: energy
+  icon: mdi:lightning-bolt
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Usage
+    - type: tile
+      entity: sensor.home_power
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      name: Now
+      icon: mdi:flash
+    - type: statistic
+      entity: sensor.home_energy
+      name: Today
+      icon: mdi:lightning-bolt
+      stat_type: change
+      period:
+        calendar:
+          period: day
+      grid_options:
+        columns: 6
+        rows: 1
+  - type: grid
+    cards:
+    - type: energy-date-selection
+      grid_options:
+        columns: 12
+    - type: energy-distribution
+      grid_options:
+        columns: 12
+  - type: grid
+    cards:
+    - type: heading
+      heading: Daily usage
+    - type: statistics-graph
+      title: Last 30 days
+      entities:
+      - sensor.home_energy
+      days_to_show: 30
+      period: day
+      stat_types:
+      - change
+      chart_type: bar
+      grid_options:
+        columns: 12
+  - type: grid
+    cards:
+    - type: heading
+      heading: Power
+    - type: statistics-graph
+      title: Whole-home power, last 14 days (daily average)
+      entities:
+      - sensor.home_power
+      days_to_show: 14
+      period: day
+      stat_types:
+      - mean
+      chart_type: line
+      grid_options:
+        columns: 12

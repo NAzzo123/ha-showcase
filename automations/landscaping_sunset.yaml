@@ -1,0 +1,65 @@
+# Landscaping lights: on at sunset at set levels, with an "after-dark correction",
+# off at sunrise, and a camera-triggered boost kept out of the way.
+#
+# Why the correction: some vendor apps (and routines in other ecosystems) also drive
+# the same lights and can leave them at a different brightness. The second and third
+# triggers watch the groups after dark and snap them back to the intended levels -
+# unless a boost automation is currently running.
+- id: landscaping_on_at_sunset
+  alias: Landscaping on at sunset
+  description: >-
+    Front 60% and side 40% at sunset. Safety net: if either group turns on or changes
+    brightness after dark (and no camera boost is active), reset to the defaults.
+  mode: single
+  max_exceeded: silent
+  triggers:
+    - trigger: sun
+      event: sunset
+      id: sunset
+    - trigger: state
+      entity_id: [light.front_landscaping, light.side_landscaping]
+      to: "on"
+      for: "00:00:05"
+      id: net
+    - trigger: state
+      entity_id: [light.front_landscaping, light.side_landscaping]
+      attribute: brightness
+      for: "00:00:10"
+      id: net
+  conditions:
+    - condition: or
+      conditions:
+        - condition: trigger
+          id: sunset
+        - condition: and
+          conditions:
+            - condition: state
+              entity_id: sun.sun
+              state: below_horizon
+            # Both groups on, no boost running, and not already at the target levels
+            # (153 = 60% and 102 = 40% of 255, allowing for rounding).
+            - condition: template
+              value_template: >-
+                {{ is_state('light.front_landscaping','on')
+                   and is_state('light.side_landscaping','on')
+                   and (state_attr('automation.camera_person_landscaping_boost','current') | int(0)) == 0
+                   and not (state_attr('light.front_landscaping','brightness') | int(0) in [152, 153]
+                            and state_attr('light.side_landscaping','brightness') | int(0) in [102, 103]) }}
+  actions:
+    - action: light.turn_on
+      target: {entity_id: light.front_landscaping}
+      data: {brightness_pct: 60}
+    - action: light.turn_on
+      target: {entity_id: light.side_landscaping}
+      data: {brightness_pct: 40}
+
+- id: landscaping_off_at_sunrise
+  alias: Landscaping off at sunrise
+  mode: single
+  triggers:
+    - trigger: sun
+      event: sunrise
+  actions:
+    - action: light.turn_off
+      target:
+        entity_id: [light.front_landscaping, light.side_landscaping]

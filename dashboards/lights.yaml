@@ -1,0 +1,203 @@
+# Lights dashboard (example). One page that lists every light - including smart plugs
+# that run seasonal lights - grouped by Indoor / Outdoor, with the landscaping groups
+# on top. Entity IDs are placeholders: replace them with yours.
+# Use as a YAML-mode dashboard (Settings > Dashboards) or paste into the raw editor.
+
+title: Lights
+views:
+- title: Lights
+  path: lights
+  icon: mdi:lightbulb-group
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Groups
+    - type: tile
+      entity: light.side_landscaping
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: light.front_landscaping
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+  - type: grid
+    cards:
+    - type: heading
+      heading: Indoor lights
+    - type: tile
+      entity: light.office
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+      features:
+      - type: light-brightness
+    - type: tile
+      entity: light.living_room_dimmer
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+      features:
+      - type: light-brightness
+    - type: tile
+      entity: switch.christmas_tree_plug
+      vertical: false
+      grid_options:
+        columns: 4
+        rows: 1
+      name: Christmas tree
+      icon: mdi:pine-tree
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: switch.mantle_lights_plug
+      vertical: false
+      grid_options:
+        columns: 4
+        rows: 1
+      name: Tree topper
+      icon: mdi:star
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+  - type: grid
+    cards:
+    - type: heading
+      heading: Outdoor lights
+    - type: tile
+      entity: switch.deck_lights
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: switch.roof_lights_plug
+      vertical: false
+      grid_options:
+        columns: 4
+        rows: 1
+      name: Roof lights
+      icon: mdi:home-roof
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: light.front_landscaping_tree_spotlight
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: light.front_landscaping_wall_spotlight_1
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: light.front_landscaping_wall_spotlight_2
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: light.side_landscaping_bollard_1
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: light.side_landscaping_bollard_2
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: light.side_landscaping_bollard_3
+      vertical: false
+      grid_options:
+        columns: 6
+        rows: 1
+      icon_tap_action:
+        action: toggle
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
